@@ -682,11 +682,24 @@ function ImgGallery({
                     <p>{t("reserved")}</p>
                   </div>
                 )}
-                <img
-                  src={url}
-                  alt={metadata["alttext"] || "Paintings, Watercolor, Dusan Djukaric"}
-                  className="w-full shadow-md"
-                />
+                {/* Real <a href> so crawlers can discover each painting page;
+                    plain clicks are intercepted and open the popup instead. */}
+                <a
+                  href={`/gallery/${getPaintingUrlId(url, metadata)}`}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                      event.stopPropagation(); // let the browser open a new tab/window
+                      return;
+                    }
+                    event.preventDefault(); // bubble to the card's onClick → popup
+                  }}
+                >
+                  <img
+                    src={url}
+                    alt={metadata["alttext"] || "Paintings, Watercolor, Dusan Djukaric"}
+                    className="w-full shadow-md"
+                  />
+                </a>
               </div>
               <div className="flex justify-between mt-2">
                 <div className="p-1">

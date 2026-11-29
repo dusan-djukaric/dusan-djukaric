@@ -451,6 +451,8 @@ async function batchedAll(items, fn, concurrency = 10) {
   return results;
 }
 
+const xmlEscape = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 // Sitemap — lists all non-deleted paintings with slug-TIMESTAMP URLs
 app.get('/sitemap.xml', async (req, res) => {
   try {
@@ -484,22 +486,23 @@ app.get('/sitemap.xml', async (req, res) => {
     const staticPages = [
       { loc: `${BASE_URL}/`, priority: '1.0' },
       { loc: `${BASE_URL}/gallery`, priority: '0.9' },
-      { loc: `${BASE_URL}/sold`, priority: '0.7' },
-      { loc: `${BASE_URL}/about`, priority: '0.6' },
+      { loc: `${BASE_URL}/biography`, priority: '0.6' },
+      { loc: `${BASE_URL}/exhibitions`, priority: '0.6' },
+      { loc: `${BASE_URL}/press`, priority: '0.5' },
       { loc: `${BASE_URL}/contact`, priority: '0.5' },
     ];
 
     const paintingEntries = allImages.map(img => {
       const urlId = getPaintingUrlId(img.url, img.metadata);
       const lastmod = img.lastModified ? img.lastModified.toISOString().split('T')[0] : '';
-      return `  <url>\n    <loc>${BASE_URL}/gallery/${urlId}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n    <priority>0.8</priority>\n  </url>`;
+      return `  <url>\n    <loc>${BASE_URL}/gallery/${urlId}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n    <priority>0.8</priority>\n    <image:image>\n      <image:loc>${xmlEscape(img.url)}</image:loc>\n    </image:image>\n  </url>`;
     });
 
     const staticEntries = staticPages.map(p =>
       `  <url>\n    <loc>${p.loc}</loc>\n    <priority>${p.priority}</priority>\n  </url>`
     );
 
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${staticEntries.join('\n')}\n${paintingEntries.join('\n')}\n</urlset>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${staticEntries.join('\n')}\n${paintingEntries.join('\n')}\n</urlset>`;
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
