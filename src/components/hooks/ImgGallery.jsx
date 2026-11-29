@@ -14,6 +14,7 @@ import { GoPencil } from "react-icons/go";
 import { IoAttach } from "react-icons/io5";
 import PaintingModal from "../addPictures/PaintingModal";
 import ContactModal from "./ContactModal";
+import { generateSlug, getFileId, getPaintingUrlId, getPaintingPageUrl } from "../../utils/paintingUrls";
 
 // Detect TV browsers by user-agent — Tizen (Samsung), webOS (LG), HbbTV, Android TV, etc.
 // Computed once at module load so it never causes re-renders.
@@ -21,22 +22,6 @@ const isTVBrowser = /Tizen|webOS|Web0S|SmartTV|SMART-TV|HbbTV|NetCast|NETTV|CrKe
   typeof navigator !== 'undefined' ? navigator.userAgent : ''
 );
 
-const SITE_URL = "https://www.dusandjukaric.com";
-
-const generateSlug = (title) =>
-  (title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-// Extract the full unique file ID from an Oracle URL (filename without final extension)
-// e.g. ".../available/8307125870236.506.jpeg" → "8307125870236.506"
-//      ".../available/8302860935739.jpeg"     → "8302860935739"
-const getFileId = (url) => url.split('/').pop().replace(/\.[^.]+$/, '');
-
-const getPaintingUrlId = (url, metadata) => {
-  const fileId = getFileId(url);
-  const baseSlug = metadata.slug || generateSlug(metadata.title);
-  if (!baseSlug) return fileId;
-  return `${baseSlug}-${fileId}`;
-};
 
 const findPaintingByUrlId = (paintingId, allImages) => {
   // Pure file ID (digits, optionally with .suffix) — e.g. "8307125870236.506"
@@ -470,11 +455,7 @@ function ImgGallery({
 
   // Inquiry emails link to the painting's page on the site, not the raw image file
   const handleSendRequest = (url, metadata = {}) => {
-    setContactPainting({
-      title: metadata.title,
-      pageUrl: `${SITE_URL}/gallery/${getPaintingUrlId(url, metadata)}`,
-      imageUrl: url,
-    });
+    setContactPainting({ title: metadata.title, pageUrl: getPaintingPageUrl(url, metadata) });
   };
 
   const handlePopupClick = (event) => {
@@ -837,7 +818,6 @@ function ImgGallery({
         onClose={() => setContactPainting(null)}
         paintingTitle={contactPainting?.title}
         paintingUrl={contactPainting?.pageUrl}
-        paintingImageUrl={contactPainting?.imageUrl}
       />
     </div>
   );

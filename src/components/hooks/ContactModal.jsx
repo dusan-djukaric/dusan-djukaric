@@ -16,7 +16,7 @@ const overlayStyle = {
   },
 };
 
-function ContactModal({ isOpen, onClose, paintingTitle, paintingUrl, paintingImageUrl }) {
+function ContactModal({ isOpen, onClose, paintingTitle, paintingUrl }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -44,10 +44,8 @@ function ContactModal({ isOpen, onClose, paintingTitle, paintingUrl, paintingIma
         {
           from_name: name,
           from_email: email,
-          reply_to: email, // EmailJS template "Reply To" field must be set to {{reply_to}}
           painting_title: paintingTitle,
           painting_url: paintingUrl,
-          painting_image_url: paintingImageUrl,
           message: message || `Interested in "${paintingTitle}"`,
         },
         PUBLIC_KEY

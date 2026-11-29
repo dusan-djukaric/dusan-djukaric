@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import apiClient from "../../services/apiClient";
 import { handleUpdateMataData } from "../../helper_functions/aws_helper_functions";
+import { SITE_URL, generateSlug } from "../../utils/paintingUrls";
 
 function PaintingModal({ isOpen, onClose, mode, existingImage, onSuccess }) {
   const fileInputRef = useRef(null);
@@ -37,9 +38,6 @@ function PaintingModal({ isOpen, onClose, mode, existingImage, onSuccess }) {
   // Status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
-  const generateSlug = (title) =>
-    title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   // Auto-populate slug from title in upload mode (unless manually edited)
   useEffect(() => {
@@ -413,7 +411,7 @@ function PaintingModal({ isOpen, onClose, mode, existingImage, onSuccess }) {
                 </p>
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard.writeText(`https://dusandjukaric.com/gallery/${slug}`)}
+                  onClick={() => navigator.clipboard.writeText(`${SITE_URL}/gallery/${slug}`)}
                   className="text-xs text-gray-400 hover:text-gray-600 underline whitespace-nowrap"
                 >
                   Copy
