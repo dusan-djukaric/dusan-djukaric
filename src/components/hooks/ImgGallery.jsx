@@ -21,6 +21,8 @@ const isTVBrowser = /Tizen|webOS|Web0S|SmartTV|SMART-TV|HbbTV|NetCast|NETTV|CrKe
   typeof navigator !== 'undefined' ? navigator.userAgent : ''
 );
 
+const SITE_URL = "https://www.dusandjukaric.com";
+
 const generateSlug = (title) =>
   (title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -466,8 +468,13 @@ function ImgGallery({
     return () => window.removeEventListener('popstate', handlePopState);
   }, [showPopup, isAdmin]);
 
-  const handleSendRequest = (url, title) => {
-    setContactPainting({ url, title });
+  // Inquiry emails link to the painting's page on the site, not the raw image file
+  const handleSendRequest = (url, metadata = {}) => {
+    setContactPainting({
+      title: metadata.title,
+      pageUrl: `${SITE_URL}/gallery/${getPaintingUrlId(url, metadata)}`,
+      imageUrl: url,
+    });
   };
 
   const handlePopupClick = (event) => {
@@ -620,7 +627,7 @@ function ImgGallery({
     return (
       <span
         className="my-auto m-1 rounded px-2 text-[20px] xl:text-[23px] hover:shadow-md hover:bg-neutral-50 transition-all duration-300 ease-in"
-        onClick={() => handleSendRequest(url, metadata["title"])}
+        onClick={() => handleSendRequest(url, metadata)}
       >
         <IoMailOutline />
       </span>
@@ -829,7 +836,8 @@ function ImgGallery({
         isOpen={contactPainting !== null}
         onClose={() => setContactPainting(null)}
         paintingTitle={contactPainting?.title}
-        paintingUrl={contactPainting?.url}
+        paintingUrl={contactPainting?.pageUrl}
+        paintingImageUrl={contactPainting?.imageUrl}
       />
     </div>
   );
