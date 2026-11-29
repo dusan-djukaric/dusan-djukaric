@@ -1,0 +1,24 @@
+src/components/hooks/ContactModal.jsx
+  s_ab42577a611434::t_5517c4aa927af7 47
+  s_ab42577a611434::t_b6a88c38e4259a 19,50
+src/components/hooks/ShowPopUp.jsx
+  s_ab42577a611434::t_b6a88c38e4259a 154
+src/components/hooks/ImgGallery.jsx
+  s_ab42577a611434::t_b6a88c38e4259a 24-25,471-477,630,839-840
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "82eb96adfb117e7919b89272225d5acadf00cb33",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
