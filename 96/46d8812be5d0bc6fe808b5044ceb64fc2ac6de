@@ -1,0 +1,28 @@
+src/components/hooks/ImgGallery.jsx
+  s_ab42577a611434::t_df62dd884122c7 685-689,691-702
+  s_ab42577a611434::t_b8b7299a1dea87 690
+api/prerender.js
+  s_ab42577a611434::t_c9938b9903c258 224,233
+  s_ab42577a611434::t_025d06d5e4f6d4 50-68,70-74,76-87,89-102,104-118,121,123-126,128,136-140,156-157,169-184
+  s_ab42577a611434::t_f6b39e3b137e1d 34-39,69,75,88,103,119-120,122,127,129-135,141-155,211,225,244-249,251-252,254-262,297-301
+  s_ab42577a611434::t_df0ff8b6208eee 295-296,302-303
+server/api/working.js
+  s_ab42577a611434::t_b8b7299a1dea87 454-455,498
+  s_ab42577a611434::t_7e97e6bc0432ad 489-491,505
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9646d8812be5d0bc6fe808b5044ceb64fc2ac6de",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
