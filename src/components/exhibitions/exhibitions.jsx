@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import i18next from "../../services/i18next";
+import i18next, { isSerbian } from "../../services/i18next";
 import Layout from "../layout/Layout";
 import apiClient from "../../services/apiClient";
 
@@ -23,7 +23,7 @@ function Exhibitions() {
       .finally(() => setLoading(false));
   }, []);
 
-  const isSr = i18n.language === 'sr' || i18n.language === 'rs';
+  const isSr = isSerbian(i18n.language);
   const locale = isSr ? 'sr-Latn-RS' : 'en-GB';
 
   const formatDate = (dateStr) => {

@@ -5,7 +5,7 @@ import BrowseGallery from "../hooks/BrowseGallery";
 import { useSwipeable } from "react-swipeable";
 import Layout from "../layout/Layout";
 import Handlers from "../hooks/Handlers";
-import i18next from "../../services/i18next";
+import i18next, { isSerbian } from "../../services/i18next";
 import apiClient from "../../services/apiClient";
 
 function Press() {
@@ -56,7 +56,7 @@ function Press() {
     trackMouse: true,
   });
 
-  const isSr = i18n.language === 'sr' || i18n.language === 'rs';
+  const isSr = isSerbian(i18n.language);
 
   if (!pressData) return <Layout><div className="py-40 text-center text-gray-400">{t("loading")}</div></Layout>;
 

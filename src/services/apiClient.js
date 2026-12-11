@@ -42,10 +42,12 @@ class ApiClient {
 
     try {
       const response = await fetch(url, config);
-      const data = await response.json();
+      // Platform errors (e.g. Vercel's 413 for oversized uploads) aren't JSON
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.error || 'Request failed');
+        if (response.status === 413) throw new Error('Upload is too large');
+        throw new Error(data.error || `Request failed (${response.status})`);
       }
 
       return data;
@@ -198,6 +200,15 @@ class ApiClient {
 
   async deletePressImage(articleId, imageIndex) {
     return this.request(`/press/${articleId}/images/${imageIndex}`, { method: 'DELETE' });
+  }
+
+  // Biography
+  async getBiography() {
+    return this.request('/biography');
+  }
+
+  async updateBiography(formData) {
+    return this.request('/biography', { method: 'PUT', body: formData });
   }
 
   async updateVideoIds(videoIds) {

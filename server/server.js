@@ -34,12 +34,14 @@ const authRoutes = require('./routes/auth');
 const s3Routes = require('./routes/s3');
 const exhibitionsRoutes = require('./routes/exhibitions');
 const pressRoutes = require('./routes/press');
+const biographyRoutes = require('./routes/biography');
 
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/s3', s3Routes);
 app.use('/api/exhibitions', exhibitionsRoutes);
 app.use('/api/press', pressRoutes);
+app.use('/api/biography', biographyRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

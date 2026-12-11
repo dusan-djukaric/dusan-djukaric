@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import apiClient from "../../services/apiClient";
+import { resizeImages } from "../../utils/resizeImage";
 import { IoTrashOutline } from "react-icons/io5";
 
 function AddPress() {
@@ -58,9 +59,9 @@ function AddPress() {
     if (!form.titleEn.trim()) { alert("Title (EN) is required."); return; }
     const formData = new FormData();
     Object.entries(form).forEach(([k, v]) => formData.append(k, v));
-    selectedFiles.forEach(f => formData.append("images", f));
     setIsSubmitting(true);
     try {
+      (await resizeImages(selectedFiles)).forEach(f => formData.append("images", f));
       if (editingId) {
         await apiClient.updatePressArticle(editingId, formData);
       } else {

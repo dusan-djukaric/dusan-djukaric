@@ -1,29 +1,14 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
-const { s3, bucket, objectUrl } = require('../lib/objectStorage');
+const { objectUrl, readJson, writeJson, putImage, deleteImage } = require('../lib/objectStorage');
 const upload = require('../lib/upload');
 const router = express.Router();
 
 const DATA_KEY = 'press/data.json';
 
-async function readData() {
-  try {
-    const result = await s3.getObject({ Bucket: bucket, Key: DATA_KEY }).promise();
-    return JSON.parse(result.Body.toString('utf-8'));
-  } catch (err) {
-    if (err.code === 'NoSuchKey') return { articles: [], moreArticles: { images: [], imageKeys: [] }, videoIds: [] };
-    throw err;
-  }
-}
-
-async function writeData(data) {
-  await s3.putObject({
-    Bucket: bucket,
-    Key: DATA_KEY,
-    Body: JSON.stringify(data),
-    ContentType: 'application/json',
-  }).promise();
-}
+const EMPTY = { articles: [], moreArticles: { images: [], imageKeys: [] }, videoIds: [] };
+const readData = () => readJson(DATA_KEY, EMPTY);
+const writeData = (data) => writeJson(DATA_KEY, data);
 
 // GET /api/press — public, filters hidden articles
 router.get('/', async (req, res) => {
@@ -71,13 +56,7 @@ router.post('/', authenticate, upload.array('images', 20), async (req, res) => {
     const { titleEn, titleSr, textEn, textSr } = req.body;
     if (!titleEn) return res.status(400).json({ error: 'titleEn is required' });
 
-    const uploadResults = await Promise.all((req.files || []).map(file => {
-      const ext = file.originalname.split('.').pop().toLowerCase();
-      const key = `press/images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      return s3.putObject({
-        Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype,
-      }).promise().then(() => key);
-    }));
+    const uploadResults = await Promise.all((req.files || []).map(file => putImage('press', file)));
     const imageKeys = uploadResults;
     const images = uploadResults.map(key => objectUrl(key));
 
@@ -114,13 +93,7 @@ router.put('/:id', authenticate, upload.array('images', 20), async (req, res) =>
     const article = data.articles[index];
 
     // Upload any new images and append them
-    const newKeys = await Promise.all((req.files || []).map(file => {
-      const ext = file.originalname.split('.').pop().toLowerCase();
-      const key = `press/images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      return s3.putObject({
-        Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype,
-      }).promise().then(() => key);
-    }));
+    const newKeys = await Promise.all((req.files || []).map(file => putImage('press', file)));
     article.imageKeys.push(...newKeys);
     article.images.push(...newKeys.map(key => objectUrl(key)));
 
@@ -155,7 +128,7 @@ router.delete('/:id/images/:imageIndex', authenticate, async (req, res) => {
     article.images.splice(idx, 1);
     article.imageKeys.splice(idx, 1);
     await writeData(data);
-    if (key) await s3.deleteObject({ Bucket: bucket, Key: key }).promise().catch(() => {});
+    await deleteImage(key);
     res.json({ success: true });
   } catch (err) {
     console.error('Error deleting image:', err);
@@ -190,7 +163,7 @@ router.delete('/:id', authenticate, async (req, res) => {
     data.articles.splice(index, 1);
     await writeData(data);
     for (const key of imageKeys) {
-      await s3.deleteObject({ Bucket: bucket, Key: key }).promise().catch(() => {});
+      await deleteImage(key);
     }
     res.json({ success: true });
   } catch (err) {

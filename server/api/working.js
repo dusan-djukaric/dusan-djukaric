@@ -7,6 +7,7 @@ const sharp = require('sharp');
 const { authenticate, login, logout } = require('../middleware/auth');
 const exhibitionsRouter = require('../routes/exhibitions');
 const pressRouter = require('../routes/press');
+const biographyRouter = require('../routes/biography');
 const { normalizeTypographic } = require('../lib/textUtils');
 
 const app = express();
@@ -80,6 +81,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Route mounts
 app.use('/exhibitions', exhibitionsRouter);
 app.use('/press', pressRouter);
+app.use('/biography', biographyRouter);
 
 // Root route
 app.get('/', (req, res) => {

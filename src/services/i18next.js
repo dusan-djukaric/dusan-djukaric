@@ -15,4 +15,7 @@ i18next.use(initReactI18next).init({
   resources: languageResources,
 });
 
+// The nav selects "sr"; "rs" is also accepted, matching the earlier inline checks in Press/Exhibitions
+export const isSerbian = (language) => language === "sr" || language === "rs";
+
 export default i18next;

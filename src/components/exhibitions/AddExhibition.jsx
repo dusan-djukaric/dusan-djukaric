@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import apiClient from "../../services/apiClient";
+import { resizeImage } from "../../utils/resizeImage";
 import { IoTrashOutline } from "react-icons/io5";
 
 const formatDate = (date) => {
@@ -88,10 +89,10 @@ function AddExhibition() {
     Object.entries(form).forEach(([k, v]) => formData.append(k, v));
     formData.append("dateStart", formatDate(dateStart));
     formData.append("dateEnd", formatDate(dateEnd));
-    if (selectedFile) formData.append("image", selectedFile);
 
     setIsSubmitting(true);
     try {
+      if (selectedFile) formData.append("image", await resizeImage(selectedFile));
       if (editingId) {
         await apiClient.updateExhibition(editingId, formData);
       } else {

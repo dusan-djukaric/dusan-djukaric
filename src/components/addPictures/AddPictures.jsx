@@ -2,7 +2,15 @@ import React, { useState } from "react";
 import Filter from "../gallery/Filter";
 import AddExhibition from "../exhibitions/AddExhibition";
 import AddPress from "../press/AddPress";
+import EditBiography from "../biography/EditBiography";
 import PaintingModal from "./PaintingModal";
+
+const TABS = [
+  { id: "paintings", label: "Manage Paintings" },
+  { id: "exhibitions", label: "Manage Exhibitions" },
+  { id: "press", label: "Manage Press" },
+  { id: "biography", label: "Manage Biography" },
+];
 
 function AddPictures() {
   const [activeTab, setActiveTab] = useState("paintings");
@@ -30,36 +38,19 @@ function AddPictures() {
 
       {/* Tabs */}
       <div className="flex justify-center border-b border-gray-200 mt-6 mb-8">
-        <button
-          onClick={() => setActiveTab("paintings")}
-          className={`px-8 py-3 text-sm font-medium transition-colors ${
-            activeTab === "paintings"
-              ? "border-b-2 border-gray-700 text-gray-700"
-              : "text-gray-400 hover:text-gray-600"
-          }`}
-        >
-          Manage Paintings
-        </button>
-        <button
-          onClick={() => setActiveTab("exhibitions")}
-          className={`px-8 py-3 text-sm font-medium transition-colors ${
-            activeTab === "exhibitions"
-              ? "border-b-2 border-gray-700 text-gray-700"
-              : "text-gray-400 hover:text-gray-600"
-          }`}
-        >
-          Manage Exhibitions
-        </button>
-        <button
-          onClick={() => setActiveTab("press")}
-          className={`px-8 py-3 text-sm font-medium transition-colors ${
-            activeTab === "press"
-              ? "border-b-2 border-gray-700 text-gray-700"
-              : "text-gray-400 hover:text-gray-600"
-          }`}
-        >
-          Manage Press
-        </button>
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            onClick={() => setActiveTab(id)}
+            className={`px-8 py-3 text-sm font-medium transition-colors ${
+              activeTab === id
+                ? "border-b-2 border-gray-700 text-gray-700"
+                : "text-gray-400 hover:text-gray-600"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* Paintings tab */}
@@ -93,6 +84,9 @@ function AddPictures() {
 
       {/* Press tab */}
       {activeTab === "press" && <AddPress />}
+
+      {/* Biography tab */}
+      {activeTab === "biography" && <EditBiography />}
     </div>
   );
 }
