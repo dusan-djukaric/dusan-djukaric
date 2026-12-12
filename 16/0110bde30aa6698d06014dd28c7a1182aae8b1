@@ -1,0 +1,41 @@
+src/components/biography/EditBiography.jsx
+  s_ab42577a611434::t_b80bc7ae733a46 21,76,138
+  s_ab42577a611434::t_489afe2d9ba9c6 3-10,18-20,58-59,78,126
+src/services/i18next.js
+  s_ab42577a611434::t_7e6fb6acaeb7bc 11-19,23
+  s_ab42577a611434::t_b80bc7ae733a46 22
+src/components/hooks/AboutArt.jsx
+  s_ab42577a611434::t_ac1297b565baf4 1,3,7
+  s_ab42577a611434::t_6c0e6fcfeb70b1 18-47,49-66
+src/components/addPictures/AddPictures.jsx
+  s_ab42577a611434::t_ac1297b565baf4 6
+  s_ab42577a611434::t_e9c4e2a07334a4 90-95
+src/components/hooks/AboutArtist.jsx
+  s_ab42577a611434::t_ac1297b565baf4 1,3,6-7
+server/routes/biography.js
+  s_ab42577a611434::t_ac1297b565baf4 17,26,43
+  s_ab42577a611434::t_a5fdccc1be5411 7-8,16,19-24,33,36,66
+src/services/apiClient.js
+  s_ab42577a611434::t_a5fdccc1be5411 206-207,210-211
+src/utils/biography.js
+  s_ab42577a611434::t_489afe2d9ba9c6 77-78,94
+  s_ab42577a611434::t_b80bc7ae733a46 82,85,88,90-92
+  s_ab42577a611434::t_df81d638feabb4 1-8,11,14-15,19,22-25,29-30,33-57,59,61,64,69-74,76,79-81,83-84,86-87,89,93,102
+  s_ab42577a611434::t_ac1297b565baf4 9-10,95-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "160110bde30aa6698d06014dd28c7a1182aae8b1",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
