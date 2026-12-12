@@ -1,31 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
-import i18next, { isSerbian } from "../../services/i18next";
-import apiClient from "../../services/apiClient";
-import { resolveBiography } from "../../utils/biography";
+import { useBiographyText } from "../../utils/biography";
 
 function AboutArtist() {
-  const { t, i18n } = useTranslation();
-  const [bio, setBio] = useState(null); // null until the fetch settles
-
-  useEffect(() => {
-    const storedLanguage = localStorage.getItem("selectedLanguage");
-    if (storedLanguage) {
-      i18next.changeLanguage(storedLanguage);
-    }
-  }, []);
-
-  useEffect(() => {
-    apiClient
-      .getBiography()
-      .then((data) => setBio(resolveBiography(data || {})))
-      .catch((err) => {
-        console.error("Failed to load biography:", err);
-        setBio(resolveBiography());
-      });
-  }, []);
-
-  const text = bio && (isSerbian(i18n.language) ? bio.sr : bio.en);
+  const { t } = useTranslation();
+  const [bio, text] = useBiographyText("artist");
 
   return (
     <>

@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import apiClient from "../../services/apiClient";
-import { BIO_LANGS, BIO_TEXT_FIELDS, BIO_IMAGES, resolveBiography } from "../../utils/biography";
+import {
+  BIO_LANGS,
+  BIO_TEXT_FIELDS,
+  BIO_IMAGES,
+  BIO_SECTIONS,
+  resolveBiography,
+  useBiography,
+} from "../../utils/biography";
 import { resizeImages } from "../../utils/resizeImage";
 
 const LANG_LABELS = { en: "English", sr: "Srpski" };
@@ -8,20 +15,13 @@ const LANG_LABELS = { en: "English", sr: "Srpski" };
 const inputClass =
   "w-full border border-gray-300 rounded px-3 py-2 text-sm leading-6 focus:outline-none focus:border-gray-500";
 
-function EditBiography() {
-  const [bio, setBio] = useState(null); // resolved biography: { en, sr, image1, image2 }
+// Editor for one Biography page section ("artist" or "watercolor")
+function EditBiography({ section }) {
+  const [bio, setBio] = useBiography(section); // { en, sr, image1, image2 }
+  const sectionLabel = BIO_SECTIONS[section].label;
   const [pending, setPending] = useState({}); // new photos: { image1: { file, url } }
   const [status, setStatus] = useState(null); // { type: "success" | "error", message? }
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    apiClient.getBiography()
-      .then((data) => setBio(resolveBiography(data)))
-      .catch((err) => {
-        console.error("Failed to load biography:", err);
-        setBio(resolveBiography());
-      });
-  }, []);
 
   // Release preview URLs (which pin the original files in memory) on unmount
   const pendingRef = useRef(pending);
@@ -55,8 +55,8 @@ function EditBiography() {
       const resized = await resizeImages(photos.map(([, p]) => p.file));
       photos.forEach(([key], i) => formData.append(key, resized[i]));
 
-      const { biography } = await apiClient.updateBiography(formData);
-      setBio(resolveBiography(biography));
+      const { biography } = await apiClient.updateBiography(section, formData);
+      setBio(resolveBiography(section, biography));
       Object.values(pending).forEach((p) => p && URL.revokeObjectURL(p.url));
       setPending({});
       setStatus({ type: "success" });
@@ -73,9 +73,9 @@ function EditBiography() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 pb-16">
+      <h2 className="text-2xl text-gray-700 mb-2">{sectionLabel}</h2>
       <p className="text-sm text-gray-500 mb-6">
-        Edit the "About Artist" section of the Biography page. Separate paragraphs with an
-        empty line.
+        Separate paragraphs with an empty line.
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -123,7 +123,7 @@ function EditBiography() {
 
       <div className="flex items-center justify-end gap-4 mt-10">
         {status?.type === "success" && (
-          <span className="text-green-600 text-sm">Biography saved.</span>
+          <span className="text-green-600 text-sm">Saved.</span>
         )}
         {status?.type === "error" && (
           <span className="text-red-500 text-sm">
@@ -135,7 +135,7 @@ function EditBiography() {
           disabled={isSaving}
           className="border border-gray-600 rounded-lg px-6 py-2 hover:shadow-md uppercase tracking-wide disabled:opacity-50"
         >
-          {isSaving ? "Saving..." : "Save Biography"}
+          {isSaving ? "Saving..." : `Save ${sectionLabel}`}
         </button>
       </div>
     </div>

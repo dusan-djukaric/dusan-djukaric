@@ -203,12 +203,12 @@ class ApiClient {
   }
 
   // Biography
-  async getBiography() {
-    return this.request('/biography');
+  async getBiography(section) {
+    return this.request(`/biography/${section}`);
   }
 
-  async updateBiography(formData) {
-    return this.request('/biography', { method: 'PUT', body: formData });
+  async updateBiography(section, formData) {
+    return this.request(`/biography/${section}`, { method: 'PUT', body: formData });
   }
 
   async updateVideoIds(videoIds) {

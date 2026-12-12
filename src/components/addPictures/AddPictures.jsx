@@ -3,6 +3,7 @@ import Filter from "../gallery/Filter";
 import AddExhibition from "../exhibitions/AddExhibition";
 import AddPress from "../press/AddPress";
 import EditBiography from "../biography/EditBiography";
+import { BIO_SECTIONS } from "../../utils/biography";
 import PaintingModal from "./PaintingModal";
 
 const TABS = [
@@ -86,7 +87,12 @@ function AddPictures() {
       {activeTab === "press" && <AddPress />}
 
       {/* Biography tab */}
-      {activeTab === "biography" && <EditBiography />}
+      {activeTab === "biography" &&
+        Object.keys(BIO_SECTIONS).map((section, i) => (
+          <div key={section} className={i ? "border-t border-gray-200 pt-12" : ""}>
+            <EditBiography section={section} />
+          </div>
+        ))}
     </div>
   );
 }

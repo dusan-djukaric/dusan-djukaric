@@ -8,9 +8,19 @@ export const languageResources = {
   sr: { translation: sr },
 };
 
+// localStorage can throw when the browser blocks site storage; don't let that break startup
+const savedLanguage = () => {
+  try {
+    return localStorage.getItem("selectedLanguage");
+  } catch {
+    return null;
+  }
+};
+
 i18next.use(initReactI18next).init({
   compatibilityJSON: "v3",
-  lng: "en",
+  // The nav stores the chosen language; start in it so every page renders correctly
+  lng: savedLanguage() || "en",
   fallbackLng: "en",
   resources: languageResources,
 });
