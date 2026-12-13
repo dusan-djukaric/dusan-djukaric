@@ -1,0 +1,59 @@
+src/components/slider/Slider.jsx
+  s_ab42577a611434::t_a6e408cbe595f5 1,16-17,20-21,78,84-87,89-96,99-102,108-114,116-119
+  s_ab42577a611434::t_aa59e6c496cff0 18
+  s_ab42577a611434::t_fdc333f43960af 88
+  s_ab42577a611434::t_0d1b8c586519fc 22-31,42,115
+  s_ab42577a611434::t_7bfa42a5355e18 80-81
+src/components/slider/sliderConfig.js
+  s_ab42577a611434::t_aa59e6c496cff0 1-3
+src/components/slider/EditHomeSlider.jsx
+  s_ab42577a611434::t_0d1b8c586519fc 211,213-214
+  s_ab42577a611434::t_aa59e6c496cff0 4,136-138,165
+  s_ab42577a611434::t_a7b2046c4de2da 72
+  s_ab42577a611434::t_d1703c4eab7883 232
+  s_ab42577a611434::t_cde1c9063f9492 2,5,7-11,36-44,46,49-60,65-69,75-80,82-84,87-88,90-100,105-109,113-115,117,126-135,139-144,148-150,153-158,161-164,166-171,173-174,207-210,212,215-218,222-223,226-228,238-250,254-271,277,279,282-284,286-287,291-292,298-310
+  s_ab42577a611434::t_0f46851b706e4c 1,3,6,12-35,45,61-64,70-71,73-74,81,85-86,89,101-104,110-112,116,118-125,151-152,159-160,172,175-206,219-221,224-225,229,235-237,251-253,272-276,278,280-281,285,288-290,293-297
+  s_ab42577a611434::t_9564fbad30901b 47-48,145-147,230-231,233-234
+src/components/slider/SliderBar.jsx
+  s_ab42577a611434::t_0d1b8c586519fc 4
+  s_ab42577a611434::t_a6e408cbe595f5 7
+server/lib/objectStorage.js
+  s_ab42577a611434::t_423203cd76329f 53,67-68
+  s_ab42577a611434::t_7bfa42a5355e18 52,54-66,69
+src/services/apiClient.js
+  s_ab42577a611434::t_89ae8c3c73c3ad 214-223
+server/server.js
+  s_ab42577a611434::t_423203cd76329f 38,46
+src/components/addPictures/AddPictures.jsx
+  s_ab42577a611434::t_1266fd77434672 7,15,98-100
+src/components/hooks/ImgGallery.jsx
+  s_ab42577a611434::t_7bfa42a5355e18 17
+server/lib/textUtils.js
+  s_ab42577a611434::t_0d1b8c586519fc 14-17
+server/api/working.js
+  s_ab42577a611434::t_423203cd76329f 11,86
+src/utils/paintingUrls.js
+  s_ab42577a611434::t_7bfa42a5355e18 22-24
+server/routes/home.js
+  s_ab42577a611434::t_7bfa42a5355e18 3,14,16,19-20,24-25
+  s_ab42577a611434::t_0d1b8c586519fc 4
+  s_ab42577a611434::t_423203cd76329f 1-2,5-13,18,21-23,26-37,39-51,53-61,65-71
+  s_ab42577a611434::t_9564fbad30901b 63
+  s_ab42577a611434::t_aa59e6c496cff0 15,17,38,52,62,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "17e0e238392326157719bff9b72805e47b3fb7c2",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
