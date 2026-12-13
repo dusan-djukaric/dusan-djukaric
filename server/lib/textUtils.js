@@ -11,4 +11,7 @@ const normalizeTypographic = (s) => (s || '')
   .replace(/[^\x20-\x7E]/g, '')
   .trim();
 
-module.exports = { normalizeTypographic };
+// decodeURIComponent that returns the input unchanged if it isn't valid encoding
+const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+
+module.exports = { normalizeTypographic, safeDecode };

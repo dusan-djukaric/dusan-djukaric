@@ -211,6 +211,16 @@ class ApiClient {
     return this.request(`/biography/${section}`, { method: 'PUT', body: formData });
   }
 
+  // Home page "Impression of watercolor" slider
+  async getHomeSlider() {
+    return this.request('/home/slider');
+  }
+
+  // ids in display order, or null to go back to the default images
+  async updateHomeSlider(ids) {
+    return this.request('/home/slider', { method: 'PUT', body: JSON.stringify({ ids }) });
+  }
+
   async updateVideoIds(videoIds) {
     return this.request('/press/videos', {
       method: 'PUT',

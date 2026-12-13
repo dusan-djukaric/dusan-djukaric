@@ -19,3 +19,6 @@ export const getPaintingUrlId = (url, metadata) => {
 
 export const getPaintingPageUrl = (url, metadata) =>
   `${SITE_URL}/gallery/${getPaintingUrlId(url, metadata)}`;
+
+// Serbian titles/descriptions are URI-encoded in painting metadata
+export const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };

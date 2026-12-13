@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import Slider from "react-slick";
 import styled from "styled-components";
 import SliderBar from "./SliderBar";
@@ -13,39 +13,22 @@ import ImageSliderEight from "../assets/sliderArt8.jpeg";
 import ImageSliderNine from "../assets/sliderArt9.jpeg";
 import ImageSliderTen from "../assets/sliderArt10.jpeg";
 import { useTranslation } from "react-i18next";
-import i18next from "../../services/i18next";
+import apiClient from "../../services/apiClient";
+import { isSerbian } from "../../services/i18next";
+import { SLIDES_TO_SHOW } from "./sliderConfig";
 
-let data = [
-  {
-    img: ImageSliderOne,
-  },
-  {
-    img: ImageSliderThree,
-  },
-  {
-    img: ImageSliderTwo,
-  },
-  {
-    img: ImageSliderFive,
-  },
-  {
-    img: ImageSliderFour,
-  },
-  {
-    img: ImageSliderSix,
-  },
-  {
-    img: ImageSliderEight,
-  },
-  {
-    img: ImageSliderSeven,
-  },
-  {
-    img: ImageSliderTen,
-  },
-  {
-    img: ImageSliderNine,
-  },
+// Shown until the admin picks paintings in the "Home Slider" tab
+const DEFAULT_SLIDES = [
+  { url: ImageSliderOne },
+  { url: ImageSliderThree },
+  { url: ImageSliderTwo },
+  { url: ImageSliderFive },
+  { url: ImageSliderFour },
+  { url: ImageSliderSix },
+  { url: ImageSliderEight },
+  { url: ImageSliderSeven },
+  { url: ImageSliderTen },
+  { url: ImageSliderNine },
 ];
 
 var settings = {
@@ -56,7 +39,7 @@ var settings = {
   dots: false,
   infinite: true,
   speed: 500,
-  slidesToShow: 3,
+  slidesToShow: SLIDES_TO_SHOW,
   slidesToScroll: 1,
   initialSlide: 0,
   arrows: false,
@@ -92,29 +75,48 @@ var settings = {
 };
 
 function SliderComp() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const sliderRef = useRef();
+  const [slides, setSlides] = useState(null); // chosen paintings or DEFAULT_SLIDES; null while loading
+  const isSr = isSerbian(i18n.language);
 
   useEffect(() => {
-    sliderRef.current.slickPlay(); // Pokretanje automatskog pomeranja pri učitavanju komponente
-    const storedLanguage = localStorage.getItem("selectedLanguage");
-    if (storedLanguage) {
-      i18next.changeLanguage(storedLanguage);
-    }
+    let active = true;
+    apiClient
+      .getHomeSlider()
+      .then(({ customized, paintings }) => {
+        if (active) setSlides(customized && paintings.length ? paintings : DEFAULT_SLIDES);
+      })
+      .catch((err) => {
+        console.error("Failed to load slider paintings:", err);
+        if (active) setSlides(DEFAULT_SLIDES);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  useEffect(() => {
+    sliderRef.current?.slickPlay(); // Pokretanje automatskog pomeranja pri učitavanju komponente
+  }, [slides]);
 
   return (
     <Container>
       <h1 className="flex justify-center text-[20px] md:text-2xl lg:text-2xl text-gray-700 mb-10 border-b border-gray-700 pb-6 w-[280px] md:w-[400px] lg:w-[400px] mx-auto text-center">
         {t("slider")}
       </h1>
-      <a href="/gallery">
-        <Slider ref={sliderRef} {...settings}>
-          {data?.map((item, i) => (
-            <SliderBar item={item} key={i} />
-          ))}
-        </Slider>
-      </a>
+      {/* Reserve the slider's height so the page doesn't jump while loading */}
+      {slides === null ? (
+        <div className="h-80" aria-busy="true" />
+      ) : (
+        <a href="/gallery">
+          <Slider ref={sliderRef} {...settings}>
+            {slides.map((item, i) => (
+              <SliderBar key={i} img={item.url} alt={(isSr && item.titlesrb) || item.title} />
+            ))}
+          </Slider>
+        </a>
+      )}
     </Container>
   );
 }

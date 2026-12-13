@@ -1,11 +1,10 @@
 import React from "react";
 import styled from "styled-components";
 
-function SliderBar(props) {
-  const { img } = props.item;
+function SliderBar({ img, alt }) {
   return (
     <Container className="project">
-      <img src={img} alt="project" />
+      <img src={img} alt={alt || "project"} />
     </Container>
   );
 }

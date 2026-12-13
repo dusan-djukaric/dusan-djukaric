@@ -14,7 +14,7 @@ import { GoPencil } from "react-icons/go";
 import { IoAttach } from "react-icons/io5";
 import PaintingModal from "../addPictures/PaintingModal";
 import ContactModal from "./ContactModal";
-import { generateSlug, getFileId, getPaintingUrlId, getPaintingPageUrl } from "../../utils/paintingUrls";
+import { generateSlug, getFileId, getPaintingUrlId, getPaintingPageUrl, safeDecode } from "../../utils/paintingUrls";
 
 // Detect TV browsers by user-agent — Tizen (Samsung), webOS (LG), HbbTV, Android TV, etc.
 // Computed once at module load so it never causes re-renders.
@@ -68,8 +68,6 @@ const sortByUploadTime = (images) => {
   };
   return [...images].sort((a, b) => getTime(b) - getTime(a));
 };
-
-const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 
 const getTitleForLanguage = (lang, metadata) => {
   if (lang === "eng" || lang === "en") {

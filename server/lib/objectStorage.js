@@ -49,4 +49,21 @@ async function deleteImage(key) {
     .catch(err => console.error('Failed to delete image:', key, err));
 }
 
-module.exports = { s3, bucket, objectUrl, readJson, writeJson, putImage, deleteImage };
+// Map of painting file ID (e.g. "8307125870236.506") → current image key.
+// Paintings move between available/ and sold/, so the key isn't stable but the ID is.
+async function listPaintingKeys() {
+  const keys = new Map();
+  await Promise.all(['available', 'sold'].map(async (folder) => {
+    let ContinuationToken;
+    do {
+      const page = await s3.listObjectsV2({ Bucket: bucket, Prefix: `${folder}/`, ContinuationToken }).promise();
+      for (const { Key } of page.Contents || []) {
+        if (!Key.endsWith('.json')) keys.set(Key.split('/').pop().replace(/\.[^.]+$/, ''), Key);
+      }
+      ContinuationToken = page.NextContinuationToken;
+    } while (ContinuationToken);
+  }));
+  return keys;
+}
+
+module.exports = { s3, bucket, objectUrl, readJson, writeJson, putImage, deleteImage, listPaintingKeys };

@@ -4,6 +4,7 @@ import AddExhibition from "../exhibitions/AddExhibition";
 import AddPress from "../press/AddPress";
 import EditBiography from "../biography/EditBiography";
 import { BIO_SECTIONS } from "../../utils/biography";
+import EditHomeSlider from "../slider/EditHomeSlider";
 import PaintingModal from "./PaintingModal";
 
 const TABS = [
@@ -11,6 +12,7 @@ const TABS = [
   { id: "exhibitions", label: "Manage Exhibitions" },
   { id: "press", label: "Manage Press" },
   { id: "biography", label: "Manage Biography" },
+  { id: "slider", label: "Home Slider" },
 ];
 
 function AddPictures() {
@@ -93,6 +95,9 @@ function AddPictures() {
             <EditBiography section={section} />
           </div>
         ))}
+
+      {/* Home page slider tab */}
+      {activeTab === "slider" && <EditHomeSlider />}
     </div>
   );
 }
