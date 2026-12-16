@@ -1,0 +1,20 @@
+server/middleware/auth.js
+  s_ab42577a611434::t_c2983f5a75c96e 2,126-127
+  s_ab42577a611434::t_aa8f16c2fe07ef 3,5-13,65-68,72,106-109,111-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7b34a99bf3784b5f86db11af4c28188cd56cab72",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
