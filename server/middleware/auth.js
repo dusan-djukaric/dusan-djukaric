@@ -1,14 +1,16 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 
-const sessions = new Map();
-
-// Periodically clean up expired sessions instead of on every login
-setInterval(() => {
-  const now = Date.now();
-  for (const [token, session] of sessions.entries()) {
-    if (session.expires < now) sessions.delete(token);
-  }
-}, 5 * 60 * 1000);
+// Admin login tokens are signed JWTs rather than stored sessions, so any
+// serverless instance can verify them (in-memory sessions are lost between
+// Vercel instances). Production must set JWT_SECRET; a per-process secret would
+// bring back random 401s, so login is refused instead. Locally a random secret
+// is fine (logins just reset when the server restarts).
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 hours
+const TOKEN_SECRET = process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === 'production' ? null : crypto.randomBytes(32).toString('hex'));
+if (!TOKEN_SECRET) console.error('JWT_SECRET is not set; admin login is disabled');
 
 // Admin credentials (should be in database in production)
 const ADMIN_USERNAME_HASH = process.env.ADMIN_USERNAME_HASH || '$2a$10$tOqiz85FFnnkyui8Z2TUUeQzePnGjF1aYivKmUTiZs1uj02kHnf3m';
@@ -60,13 +62,14 @@ const authenticate = (req, res, next) => {
     return res.status(401).json({ error: 'No authentication token provided' });
   }
   
-  const session = sessions.get(token);
-  if (!session || session.expires < Date.now()) {
-    sessions.delete(token);
+  let username;
+  try {
+    ({ username } = jwt.verify(token, TOKEN_SECRET, { algorithms: ['HS256'] }));
+  } catch {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
   
-  req.user = session.user;
+  req.user = { username };
   next();
 };
 
@@ -100,14 +103,13 @@ const login = async (req, res) => {
     // Clear failed attempts on successful login
     loginAttempts.delete(clientIP);
     
+    if (!TOKEN_SECRET) {
+      return res.status(500).json({ error: 'Admin login is not configured' });
+    }
+
     // Create session
-    const sessionToken = require('crypto').randomBytes(32).toString('hex');
-    const expires = Date.now() + (30 * 60 * 1000); // 30 minutes
-    
-    sessions.set(sessionToken, {
-      user: { username },
-      expires
-    });
+    const expires = Date.now() + SESSION_DURATION_MS;
+    const sessionToken = jwt.sign({ username }, TOKEN_SECRET, { expiresIn: SESSION_DURATION_MS / 1000 });
     
     res.json({ 
       success: true, 
@@ -121,12 +123,9 @@ const login = async (req, res) => {
   }
 };
 
-// Logout endpoint
+// Logout endpoint. Tokens aren't stored, so logging out is done by the
+// admin panel forgetting its token; this only acknowledges it.
 const logout = (req, res) => {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  if (token) {
-    sessions.delete(token);
-  }
   res.json({ success: true });
 };
 
