@@ -1,0 +1,61 @@
+src/utils/homeText.js
+  s_ab42577a611434::t_da93ff53a25ebb 1-7,9-25
+  s_ab42577a611434::t_a6cf4486e9cfe0 8
+server/routes/home.js
+  s_ab42577a611434::t_68b0aeace02dd2 10-11,14,17-19,113-114,119-139,141-146
+  s_ab42577a611434::t_f7f1393c43682f 115-116
+  s_ab42577a611434::t_a6cf4486e9cfe0 15-16,111-112,117-118,140
+  s_ab42577a611434::t_c57185f944b332 147
+src/utils/homeSettings.js
+  s_ab42577a611434::t_f7f1393c43682f 32,34,45
+  s_ab42577a611434::t_108b0711eced74 1-7,10-31,33,35-44,46-55
+  s_ab42577a611434::t_56a7172c5c451c 8-9
+src/components/homeAdmin/EditHomeText.jsx
+  s_ab42577a611434::t_f7f1393c43682f 28,32,38,42-44,106
+  s_ab42577a611434::t_56a7172c5c451c 9,74
+  s_ab42577a611434::t_a6cf4486e9cfe0 3-8,31,33-34,39,60,87
+  s_ab42577a611434::t_ec3a28d53c6e2f 1-2,10-27,29-30,35-37,40-41,45-59,61-73,75-86,88-105,107-114
+src/components/homeAdmin/EditHomeSlider.jsx
+  s_ab42577a611434::t_56a7172c5c451c 5,58
+  s_ab42577a611434::t_f7f1393c43682f 126
+src/services/apiClient.js
+  s_ab42577a611434::t_f7f1393c43682f 35-36
+  s_ab42577a611434::t_a6cf4486e9cfe0 37,226
+  s_ab42577a611434::t_56a7172c5c451c 5,221-223,232-234
+  s_ab42577a611434::t_68b0aeace02dd2 224,227-231
+  s_ab42577a611434::t_702538cbcc65fb 225
+src/components/homeAdmin/EditHomePage.jsx
+  s_ab42577a611434::t_f659ff0e02a859 3,6,13-15
+src/components/slider/Sliders.jsx
+  s_ab42577a611434::t_d8a6d577492fc3 5,9
+src/components/slider/Slider.jsx
+  s_ab42577a611434::t_d8a6d577492fc3 106
+  s_ab42577a611434::t_a6558ecc94aa01 77-78
+src/components/homeAdmin/EditHomeHero.jsx
+  s_ab42577a611434::t_56a7172c5c451c 5,61-62
+src/components/main-section/Home.jsx
+  s_ab42577a611434::t_a6cf4486e9cfe0 16,87
+  s_ab42577a611434::t_6fd904ea19a098 1
+  s_ab42577a611434::t_56a7172c5c451c 28,58,88
+  s_ab42577a611434::t_f7f1393c43682f 10,22-24
+  s_ab42577a611434::t_d8a6d577492fc3 26-27,56-57,59-60,63,66,72-73
+  s_ab42577a611434::t_2d3f4b4d7f065c 9,15,19,21,25,37
+src/components/homeAdmin/saveStatus.jsx
+  s_ab42577a611434::t_56a7172c5c451c 32-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d8a7c2d71a69d17e6f66606629124a4d5cf72c78",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
