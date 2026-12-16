@@ -7,9 +7,16 @@ const router = express.Router();
 // Admin-chosen home page paintings, stored by painting file ID:
 //  - home/hero.json: { id, updatedAt }, the full-screen main image
 //  - home/slider.json: { ids: [...], updatedAt }, the "Impression of watercolor" slider, in order
-// Until one is saved, the frontend shows its bundled images.
+//  - home/text.json: { en: {...}, sr: {...}, updatedAt }, the page text (fields below)
+// Until one is saved, the frontend shows its bundled images and translations.
 const HERO_KEY = 'home/hero.json';
 const SLIDER_KEY = 'home/slider.json';
+const TEXT_KEY = 'home/text.json';
+// Mirrors HOME_TEXT_FIELDS and HOME_TEXT_MAX_LENGTH in src/utils/homeText.js
+// (the field names are the translation keys)
+const TEXT_FIELDS = ['welcome', 'welcome_name', 'about1', 'about2', 'slider'];
+const TEXT_LANGS = ['en', 'sr'];
+const MAX_TEXT_LENGTH = 500;
 const ID_PATTERN = /^\d+(\.\d+)?$/;
 const MAX_PAINTINGS = 30;
 const isPaintingId = (id) => typeof id === 'string' && ID_PATTERN.test(id);
@@ -98,6 +105,43 @@ router.put('/hero', authenticate, async (req, res) => {
   } catch (err) {
     console.error('Error updating home hero:', err);
     res.status(500).json({ error: 'Failed to update the main image' });
+  }
+});
+
+// GET /api/home/text — public. `text` is { en: {...}, sr: {...} }, or null until
+// the admin saves the text (the frontend then shows the original translations).
+router.get('/text', async (req, res) => {
+  try {
+    // `|| {}` in case the stored file is just `null`
+    const { updatedAt, ...text } = (await readJson(TEXT_KEY, {})) || {};
+    const customized = Object.keys(text).length > 0;
+    res.json({ customized, text: customized ? text : null });
+  } catch (err) {
+    console.error('Error reading home text:', err);
+    res.status(500).json({ error: 'Failed to fetch the home page text' });
+  }
+});
+
+// PUT /api/home/text — authenticated; body { text: { en: {welcome, ...}, sr: {...} } },
+// or { text: null } to go back to the original translations.
+router.put('/text', authenticate, async (req, res) => {
+  try {
+    const { text } = req.body;
+    const valid = text === null || (text && TEXT_LANGS.every(lang => TEXT_FIELDS.every(field => {
+      const value = text[lang]?.[field];
+      return typeof value === 'string' && value.length <= MAX_TEXT_LENGTH;
+    })));
+    if (!valid) return res.status(400).json({ error: 'Invalid home page text' });
+
+    // Keep only the known fields
+    const clean = text && Object.fromEntries(TEXT_LANGS.map(lang => [
+      lang, Object.fromEntries(TEXT_FIELDS.map(field => [field, text[lang][field]])),
+    ]));
+    await saveOrClear(TEXT_KEY, clean);
+    res.json({ success: true, customized: text !== null });
+  } catch (err) {
+    console.error('Error updating home text:', err);
+    res.status(500).json({ error: 'Failed to update the home page text' });
   }
 });
 

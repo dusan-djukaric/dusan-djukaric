@@ -2,11 +2,11 @@ import SliderComp from "./Slider";
 import React from "react";
 import styled from "styled-components";
 
-function Sliders() {
+function Sliders({ title }) {
   return (
     <Container id="project">
       <Slide>
-        <SliderComp />
+        <SliderComp title={title} />
       </Slide>
     </Container>
   );

@@ -74,8 +74,8 @@ var settings = {
   ],
 };
 
-function SliderComp() {
-  const { t, i18n } = useTranslation();
+function SliderComp({ title }) {
+  const { i18n } = useTranslation();
   const sliderRef = useRef();
   const [slides, setSlides] = useState(null); // chosen paintings or DEFAULT_SLIDES; null while loading
   const isSr = isSerbian(i18n.language);
@@ -103,7 +103,7 @@ function SliderComp() {
   return (
     <Container>
       <h1 className="flex justify-center text-[20px] md:text-2xl lg:text-2xl text-gray-700 mb-10 border-b border-gray-700 pb-6 w-[280px] md:w-[400px] lg:w-[400px] mx-auto text-center">
-        {t("slider")}
+        {title}
       </h1>
       {/* Reserve the slider's height so the page doesn't jump while loading */}
       {slides === null ? (

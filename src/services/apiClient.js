@@ -2,6 +2,7 @@
  * Secure API Client for Server-Side Operations
  * Replaces direct AWS calls with secure server-side API
  */
+import { HOME_HERO_CACHE, HOME_TEXT_CACHE, forgetHomeSetting } from '../utils/homeSettings';
 
 const API_BASE_URL = process.env.NODE_ENV === 'production'
   ? 'https://dusan-djukaric-rho.vercel.app'
@@ -24,7 +25,6 @@ class ApiClient {
 
   async request(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
-    const isFormData = options.body instanceof FormData;
 
     // AbortSignal.timeout is not supported in TV browsers — use AbortController instead
     const controller = new AbortController();
@@ -32,8 +32,9 @@ class ApiClient {
 
     const config = {
       headers: {
-        // Don't set Content-Type for FormData — browser sets it with the correct boundary
-        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        // JSON bodies only: FormData gets its boundary from the browser, and a
+        // visitor's GET (no Content-Type, no token) needs no CORS preflight request
+        ...(typeof options.body === 'string' && { 'Content-Type': 'application/json' }),
         ...(this.token && { Authorization: `Bearer ${this.token}` })
       },
       signal: controller.signal,
@@ -217,7 +218,20 @@ class ApiClient {
   }
 
   async updateHomeHero(id) {
-    return this.request('/home/hero', { method: 'PUT', body: JSON.stringify({ id }) });
+    const result = await this.request('/home/hero', { method: 'PUT', body: JSON.stringify({ id }) });
+    forgetHomeSetting(HOME_HERO_CACHE); // so the home page doesn't first show the old image
+    return result;
+  }
+
+  // Home page text: { en: {...}, sr: {...} }, or null to restore the original translations
+  async getHomeText() {
+    return this.request('/home/text');
+  }
+
+  async updateHomeText(text) {
+    const result = await this.request('/home/text', { method: 'PUT', body: JSON.stringify({ text }) });
+    forgetHomeSetting(HOME_TEXT_CACHE); // so the home page doesn't first show the old text
+    return result;
   }
 
   // Home page "Impression of watercolor" slider

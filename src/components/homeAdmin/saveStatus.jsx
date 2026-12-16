@@ -29,6 +29,18 @@ export function useSaveStatus() {
   return [status, isSaving, runSave];
 }
 
+// Shown when an editor couldn't load what is currently saved. `savingOff`: the
+// editor has turned saving off so a save can't overwrite content it never loaded.
+export function LoadErrorNotice({ what, savingOff }) {
+  return (
+    <p className="text-sm text-red-500 mb-4">
+      Could not load the current {what}
+      {savingOff ? ", so saving is turned off to avoid overwriting it" : ""}. Please reload the
+      page.
+    </p>
+  );
+}
+
 export function SaveStatus({ status }) {
   if (status?.type === "success") return <span className="text-green-600 text-sm">Saved.</span>;
   if (status?.type === "error") {

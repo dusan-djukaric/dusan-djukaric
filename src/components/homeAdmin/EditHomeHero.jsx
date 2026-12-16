@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import apiClient from "../../services/apiClient";
 import DefaultHero from "../assets/homeimage.jpeg";
 import { PaintingPicker, displayTitle } from "./PaintingPicker";
-import { buttonClass, useSaveStatus, SaveStatus } from "./saveStatus";
+import { buttonClass, useSaveStatus, SaveStatus, LoadErrorNotice } from "./saveStatus";
 
 // Admin editor for the full-screen main image at the top of the home page
 function EditHomeHero({ folderCache }) {
@@ -58,9 +58,8 @@ function EditHomeHero({ folderCache }) {
         {!customized && !loadError && " It currently shows the original default image."}
         {customized && !saved && " The chosen painting was deleted, so the default image is shown."}
       </p>
-      {loadError && (
-        <p className="text-sm text-red-500 mb-4">Could not load the current main image.</p>
-      )}
+      {/* Saving stays on: it only ever saves a newly chosen painting */}
+      {loadError && <LoadErrorNotice what="main image" />}
 
       {/* Approximates the crop on a wide screen */}
       <div

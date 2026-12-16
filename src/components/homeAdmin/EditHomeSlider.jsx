@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import apiClient from "../../services/apiClient";
 import { SLIDES_TO_SHOW } from "../slider/sliderConfig";
 import { gridClass, Thumb, PaintingPicker, displayTitle } from "./PaintingPicker";
-import { buttonClass, useSaveStatus, SaveStatus } from "./saveStatus";
+import { buttonClass, useSaveStatus, SaveStatus, LoadErrorNotice } from "./saveStatus";
 
 const smallButtonClass =
   "w-7 h-7 rounded bg-white/90 text-gray-700 shadow hover:bg-white disabled:opacity-30";
@@ -55,9 +55,7 @@ function EditHomeSlider({ folderCache }) {
         Choose the paintings shown in the home page slider and set their order.
         {!customized && !loadError && " The slider currently shows the original default images."}
       </p>
-      {loadError && (
-        <p className="text-sm text-red-500 mb-4">Could not load the current selection.</p>
-      )}
+      {loadError && <LoadErrorNotice what="selection" savingOff />}
 
       {/* Current selection */}
       <h3 className="text-lg font-medium text-gray-700 border-b pb-2 mb-4">
@@ -125,7 +123,7 @@ function EditHomeSlider({ folderCache }) {
         )}
         <button
           onClick={() => save(selected.map((s) => s.id))}
-          disabled={isSaving || selected.length === 0}
+          disabled={isSaving || loadError || selected.length === 0}
           className={buttonClass}
         >
           {isSaving ? "Saving..." : "Save slider"}
