@@ -1,0 +1,48 @@
+src/components/homeAdmin/EditHomeSlider.jsx
+  s_ab42577a611434::t_d2978ff2b62dad 1,3,5,11,14-15,27,31,35-36,45-47,49,58-60,107,112,135-140
+  s_ab42577a611434::t_4a92aca0d2c124 74
+  s_ab42577a611434::t_189a3adec5df01 4,56,113
+src/components/homeAdmin/EditHomeHero.jsx
+  s_ab42577a611434::t_4a92aca0d2c124 4,11,27,58,61-63,72,77-81,86-87
+  s_ab42577a611434::t_d2978ff2b62dad 1-3,5-10,12-26,28-57,59-60,64-71,73-76,82-85,88-120
+src/components/addPictures/AddPictures.jsx
+  s_ab42577a611434::t_e259cd95fab847 15,99
+  s_ab42577a611434::t_d2978ff2b62dad 7,100
+src/components/homeAdmin/EditHomePage.jsx
+  s_ab42577a611434::t_d2978ff2b62dad 1-19
+src/components/main-section/Home.jsx
+  s_ab42577a611434::t_d2978ff2b62dad 57-58,70-71
+  s_ab42577a611434::t_0733a5832769e0 1,7-8,25,27,31-33,40-41,44-48,67-69,72-74
+  s_ab42577a611434::t_f81cdc5242af4f 13-23,28,34-39,42-43,66
+  s_ab42577a611434::t_4a3b2299471d9c 29-30
+src/components/homeAdmin/PaintingPicker.jsx
+  s_ab42577a611434::t_d2978ff2b62dad 1-7,13-105,107-109,111-115,117-126
+  s_ab42577a611434::t_c5ec141df708d5 8-12,106,110,116
+src/components/homeAdmin/saveStatus.jsx
+  s_ab42577a611434::t_d2978ff2b62dad 1-42
+server/lib/objectStorage.js
+  s_ab42577a611434::t_247bf67863893c 54-55,60
+server/routes/home.js
+  s_ab42577a611434::t_6242f37933d89f 68,96
+  s_ab42577a611434::t_247bf67863893c 15-20,25-26,36,59,62-63,69,81,93,97
+  s_ab42577a611434::t_797513c4803f3c 7-11,76-80,82-92,94-95,98-102
+  s_ab42577a611434::t_c0932ddfbc55e1 103
+src/services/apiClient.js
+  s_ab42577a611434::t_797513c4803f3c 214-222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0fbeadfafdd96b42af33ff8dfc02620fd583ed1c",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
