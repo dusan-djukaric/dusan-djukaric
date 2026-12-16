@@ -211,6 +211,15 @@ class ApiClient {
     return this.request(`/biography/${section}`, { method: 'PUT', body: formData });
   }
 
+  // Home page main image: id, or null to go back to the default image
+  async getHomeHero() {
+    return this.request('/home/hero');
+  }
+
+  async updateHomeHero(id) {
+    return this.request('/home/hero', { method: 'PUT', body: JSON.stringify({ id }) });
+  }
+
   // Home page "Impression of watercolor" slider
   async getHomeSlider() {
     return this.request('/home/slider');

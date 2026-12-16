@@ -4,17 +4,26 @@ const { s3, bucket, objectUrl, readJson, writeJson, listPaintingKeys } = require
 const { safeDecode } = require('../lib/textUtils');
 const router = express.Router();
 
-// Paintings shown in the home page "Impression of watercolor" slider.
-// Stored as home/slider.json: { ids: [fileId, ...], updatedAt }, in display order.
-// Until it's saved, the frontend shows its bundled slider images.
+// Admin-chosen home page paintings, stored by painting file ID:
+//  - home/hero.json: { id, updatedAt }, the full-screen main image
+//  - home/slider.json: { ids: [...], updatedAt }, the "Impression of watercolor" slider, in order
+// Until one is saved, the frontend shows its bundled images.
+const HERO_KEY = 'home/hero.json';
 const SLIDER_KEY = 'home/slider.json';
 const ID_PATTERN = /^\d+(\.\d+)?$/;
 const MAX_PAINTINGS = 30;
+const isPaintingId = (id) => typeof id === 'string' && ID_PATTERN.test(id);
+
+// Save a home setting, or delete it (value null) so the frontend uses its bundled images
+const saveOrClear = (key, value) => value === null
+  ? s3.deleteObject({ Bucket: bucket, Key: key }).promise()
+  : writeJson(key, { ...value, updatedAt: new Date().toISOString() });
 
 // Current URL and titles for each stored ID; deleted paintings are left out.
 async function resolvePaintings(ids) {
   if (!ids.length) return [];
-  const keys = await listPaintingKeys(); // 2 listings instead of a lookup per painting
+  // Two folder listings in total; for one painting, list only its own files
+  const keys = await listPaintingKeys(ids.length === 1 ? `${ids[0]}.` : '');
   const paintings = await Promise.all(ids.map(async (id) => {
     const key = keys.get(id);
     if (!key) return null;
@@ -24,7 +33,7 @@ async function resolvePaintings(ids) {
       // titlesrb is URI-encoded in storage (object metadata is ASCII-only)
       return { id, url: objectUrl(key), title: Metadata.title || '', titlesrb: safeDecode(Metadata.titlesrb || '') };
     } catch (err) {
-      console.error(`Failed to resolve slider painting ${id}:`, err);
+      console.error(`Failed to resolve painting ${id}:`, err);
       return null;
     }
   }));
@@ -47,24 +56,48 @@ router.get('/slider', async (req, res) => {
 router.put('/slider', authenticate, async (req, res) => {
   try {
     const { ids } = req.body;
-    if (ids === null) {
-      await s3.deleteObject({ Bucket: bucket, Key: SLIDER_KEY }).promise();
-      return res.json({ success: true, customized: false });
-    }
-    if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string' && ID_PATTERN.test(id))) {
+    if (ids !== null && !(Array.isArray(ids) && ids.every(isPaintingId))) {
       return res.status(400).json({ error: 'Invalid painting IDs' });
     }
-    const unique = [...new Set(ids)];
-    if (unique.length > MAX_PAINTINGS) {
+    const unique = ids && [...new Set(ids)];
+    if (unique?.length > MAX_PAINTINGS) {
       return res.status(400).json({ error: `Choose at most ${MAX_PAINTINGS} paintings` });
     }
 
     // The editor already has each painting's URL and title, so nothing is resolved here
-    await writeJson(SLIDER_KEY, { ids: unique, updatedAt: new Date().toISOString() });
-    res.json({ success: true, customized: true });
+    await saveOrClear(SLIDER_KEY, ids === null ? null : { ids: unique });
+    res.json({ success: true, customized: ids !== null });
   } catch (err) {
     console.error('Error updating home slider:', err);
     res.status(500).json({ error: 'Failed to update slider paintings' });
+  }
+});
+
+// GET /api/home/hero — public. `painting` is null until the admin picks one
+// (or if the chosen painting was deleted).
+router.get('/hero', async (req, res) => {
+  try {
+    const { id } = await readJson(HERO_KEY, { id: null });
+    const [painting = null] = await resolvePaintings(id ? [id] : []);
+    res.json({ customized: Boolean(id), painting });
+  } catch (err) {
+    console.error('Error reading home hero:', err);
+    res.status(500).json({ error: 'Failed to fetch the main image' });
+  }
+});
+
+// PUT /api/home/hero — authenticated; body { id }, or { id: null } for the bundled image.
+router.put('/hero', authenticate, async (req, res) => {
+  try {
+    const { id } = req.body;
+    if (id !== null && !isPaintingId(id)) {
+      return res.status(400).json({ error: 'Invalid painting ID' });
+    }
+    await saveOrClear(HERO_KEY, id === null ? null : { id });
+    res.json({ success: true, customized: id !== null });
+  } catch (err) {
+    console.error('Error updating home hero:', err);
+    res.status(500).json({ error: 'Failed to update the main image' });
   }
 });
 
