@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import YouTube from "./YouTube";
 import BrowseGallery from "../hooks/BrowseGallery";
 import { useSwipeable } from "react-swipeable";
+import { IoChevronBack, IoChevronForward, IoCopyOutline } from "react-icons/io5";
 import Layout from "../layout/Layout";
 import Handlers from "../hooks/Handlers";
 import i18next, { isSerbian } from "../../services/i18next";
@@ -13,11 +14,7 @@ function Press() {
   const [pressData, setPressData] = useState(null);
 
   const [currentImageIndex, setCurrentImageIndex] = useState(null);
-  const [showPopup, setShowPopup] = useState(false);
   const [currentImageArray, setCurrentImageArray] = useState([]);
-
-  const imageRef = useRef(null);
-  const popupRef = useRef(null);
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem("selectedLanguage");
@@ -33,27 +30,28 @@ function Press() {
   const openPopup = (imageIndex, imageArray) => {
     setCurrentImageIndex(imageIndex);
     setCurrentImageArray(imageArray);
-    setShowPopup(true);
   };
 
-  const closePopup = () => {
-    setCurrentImageIndex(null);
-    setShowPopup(false);
-  };
+  const closePopup = () => setCurrentImageIndex(null);
+
+  const pageCount = currentImageArray.length;
+  const hasPrev = currentImageIndex > 0;
+  const hasNext = currentImageIndex < pageCount - 1;
 
   const prevImage = () => {
-    if (currentImageIndex > 0) setCurrentImageIndex(i => i - 1);
+    if (hasPrev) setCurrentImageIndex(i => i - 1);
   };
 
   const nextImage = () => {
-    if (currentImageIndex < currentImageArray.length - 1) setCurrentImageIndex(i => i + 1);
+    if (hasNext) setCurrentImageIndex(i => i + 1);
   };
 
+  // Touch swipes only: mouse users have the arrows and click-to-advance, and a
+  // mouse drag would also fire a click.
   const handlers = useSwipeable({
     onSwipedLeft: nextImage,
     onSwipedRight: prevImage,
-    preventDefaultTouchmoveEvent: true,
-    trackMouse: true,
+    preventScrollOnSwipe: true,
   });
 
   const isSr = isSerbian(i18n.language);
@@ -68,7 +66,7 @@ function Press() {
         {articles.map((article, index) => {
           const title = isSr ? article.titleSr : article.titleEn;
           const text = isSr ? article.textSr : article.textEn;
-          const coverImage = article.images[0];
+          const open = () => openPopup(0, article.images);
           const isEven = index % 2 === 0;
           const bg = isEven ? 'bg-neutral-100' : '';
 
@@ -90,29 +88,19 @@ function Press() {
                       {text && <><br /><br /></>}
                       <span
                         className="cursor-pointer text-lg hover:text-gray-500"
-                        onClick={() => openPopup(0, article.images)}
+                        onClick={open}
                       >
                         {t("readMore")} <ion-icon name="arrow-forward-outline"></ion-icon>
                       </span>
                     </div>
                     <div className="flex justify-center lg:justify-end">
-                      <img
-                        src={coverImage}
-                        alt={title}
-                        className="object-contain cursor-pointer xl:h-[600px] md:h-[400px] h-[400px] mt-4 lg:mt-0"
-                        onClick={() => openPopup(0, article.images)}
-                      />
+                      <CoverImage images={article.images} alt={title} className="mt-4 lg:mt-0" onClick={open} />
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="md:flex justify-start">
-                      <img
-                        src={coverImage}
-                        alt={title}
-                        className="object-contain cursor-pointer xl:h-[600px] md:h-[400px] h-[400px] mt-4 lg:mt-0 hidden lg:block"
-                        onClick={() => openPopup(0, article.images)}
-                      />
+                      <CoverImage images={article.images} alt={title} className="mt-4 lg:mt-0 hidden lg:block" onClick={open} />
                     </div>
                     <div>
                       <h1 className="xl:text-7xl md:text-5xl text-3xl lg:pb-10 pb-5">{title}</h1>
@@ -122,18 +110,13 @@ function Press() {
                       {text && <><br /><br /></>}
                       <span
                         className="cursor-pointer text-lg hover:text-gray-500"
-                        onClick={() => openPopup(0, article.images)}
+                        onClick={open}
                       >
                         <ion-icon name="arrow-back-outline"></ion-icon> {t("readMore")}
                       </span>
                       {/* Mobile image */}
                       <div className="flex justify-center">
-                        <img
-                          src={coverImage}
-                          alt={title}
-                          className="lg:hidden md:h-[400px] h-[400px] mt-4 object-contain cursor-pointer"
-                          onClick={() => openPopup(0, article.images)}
-                        />
+                        <CoverImage images={article.images} alt={title} className="mt-4 lg:hidden" onClick={open} />
                       </div>
                     </div>
                   </>
@@ -171,47 +154,72 @@ function Press() {
         <BrowseGallery />
       </div>
 
-      {showPopup && currentImageIndex !== null && (
+      {currentImageIndex !== null && (
         <div
-          className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
+          className="fixed inset-0 flex flex-col items-center justify-center bg-black bg-opacity-80 z-50 select-none"
           onClick={closePopup}
           {...handlers}
         >
-          <div className="relative" ref={popupRef}>
-            <img
-              src={currentImageArray[currentImageIndex]}
-              alt=""
-              className="popup-image object-contain cursor-pointer"
-              style={{ height: "700px" }}
-              ref={imageRef}
-              onClick={(e) => e.stopPropagation()}
-            />
-            {currentImageArray.length > 1 && (
-              <>
-                <button
-                  className="absolute top-1/2 left-2 transform -translate-y-1/2 text-white text-3xl z-10 bg-black bg-opacity-30 rounded-full px-1 disabled:opacity-20"
-                  onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                  disabled={currentImageIndex === 0}
-                >
-                  &#8249;
-                </button>
-                <button
-                  className="absolute top-1/2 right-2 transform -translate-y-1/2 text-white text-3xl z-10 bg-black bg-opacity-30 rounded-full px-1 disabled:opacity-20"
-                  onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                  disabled={currentImageIndex === currentImageArray.length - 1}
-                >
-                  &#8250;
-                </button>
-              </>
-            )}
-            <button className="absolute -top-1 right-2 text-gray-600 text-2xl" onClick={closePopup}>
-              &times;
-            </button>
-            <Handlers handleClosePopup={closePopup} prevImage={prevImage} nextImage={nextImage} />
-          </div>
+          <img
+            src={currentImageArray[currentImageIndex]}
+            alt=""
+            draggable={false}
+            className={`object-contain max-h-[82vh] max-w-[92vw] md:max-w-[calc(100vw-12rem)] ${hasNext ? "cursor-pointer" : ""}`}
+            onClick={(e) => { e.stopPropagation(); nextImage(); }}
+          />
+          {pageCount > 1 && (
+            <>
+              <p className="mt-3 text-white text-lg tracking-wide">
+                {currentImageIndex + 1} / {pageCount}
+              </p>
+              <PopupArrow side="left" disabled={!hasPrev} onClick={prevImage} />
+              <PopupArrow side="right" disabled={!hasNext} onClick={nextImage} />
+            </>
+          )}
+          <button
+            className="absolute top-4 right-4 md:top-6 md:right-8 text-white text-5xl leading-none hover:text-gray-300"
+            onClick={closePopup}
+            aria-label="Close"
+          >
+            &times;
+          </button>
+          <Handlers handleClosePopup={closePopup} prevImage={prevImage} nextImage={nextImage} />
         </div>
       )}
     </Layout>
+  );
+}
+
+// The article's first page; multi-page articles get a page-count badge so it's
+// clear there is more to read.
+function CoverImage({ images, alt, className, onClick }) {
+  const pages = images.length;
+  return (
+    <div className={`relative w-fit cursor-pointer ${className}`} onClick={onClick}>
+      <img src={images[0]} alt={alt} className="object-contain xl:h-[600px] md:h-[400px] h-[400px]" />
+      {pages > 1 && (
+        <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black bg-opacity-75 text-white text-base px-3 py-1 shadow">
+          <IoCopyOutline aria-hidden="true" />
+          1 / {pages}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// Large, high-contrast page arrows at the screen edges, so multi-page articles
+// clearly invite paging.
+function PopupArrow({ side, disabled, onClick }) {
+  const left = side === "left";
+  return (
+    <button
+      className={`absolute top-1/2 -translate-y-1/2 ${left ? "left-2 md:left-8" : "right-2 md:right-8"} flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-white text-gray-800 text-3xl md:text-4xl shadow-lg hover:bg-gray-200 disabled:opacity-25 disabled:cursor-default`}
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      disabled={disabled}
+      aria-label={left ? "Previous page" : "Next page"}
+    >
+      {left ? <IoChevronBack aria-hidden="true" /> : <IoChevronForward aria-hidden="true" />}
+    </button>
   );
 }
 
