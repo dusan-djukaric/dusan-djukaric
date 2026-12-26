@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import YouTube from "./YouTube";
 import BrowseGallery from "../hooks/BrowseGallery";
@@ -27,12 +27,26 @@ function Press() {
       .catch(err => console.error('Failed to load press data:', err));
   }, []);
 
+  // TV remotes navigate by focus: the viewer focuses its Next arrow so OK turns
+  // the page, and closing returns focus to the cover that opened it.
+  const openerRef = useRef(null);
+  const nextButtonRef = useRef(null);
+
   const openPopup = (imageIndex, imageArray) => {
+    openerRef.current = document.activeElement;
     setCurrentImageIndex(imageIndex);
     setCurrentImageArray(imageArray);
   };
 
-  const closePopup = () => setCurrentImageIndex(null);
+  const closePopup = () => {
+    setCurrentImageIndex(null);
+    openerRef.current?.focus?.();
+  };
+
+  const popupOpen = currentImageIndex !== null;
+  useEffect(() => {
+    if (popupOpen) nextButtonRef.current?.focus();
+  }, [popupOpen]);
 
   const pageCount = currentImageArray.length;
   const hasPrev = currentImageIndex > 0;
@@ -86,12 +100,13 @@ function Press() {
                         <span key={i} className="text-lg">{line}<br /></span>
                       ))}
                       {text && <><br /><br /></>}
-                      <span
-                        className="cursor-pointer text-lg hover:text-gray-500"
+                      <button
+                        type="button"
+                        className="text-lg hover:text-gray-500"
                         onClick={open}
                       >
                         {t("readMore")} <ion-icon name="arrow-forward-outline"></ion-icon>
-                      </span>
+                      </button>
                     </div>
                     <div className="flex justify-center lg:justify-end">
                       <CoverImage images={article.images} alt={title} className="mt-4 lg:mt-0" onClick={open} />
@@ -108,12 +123,13 @@ function Press() {
                         <span key={i} className="text-lg">{line}<br /></span>
                       ))}
                       {text && <><br /><br /></>}
-                      <span
-                        className="cursor-pointer text-lg hover:text-gray-500"
+                      <button
+                        type="button"
+                        className="text-lg hover:text-gray-500"
                         onClick={open}
                       >
                         <ion-icon name="arrow-back-outline"></ion-icon> {t("readMore")}
-                      </span>
+                      </button>
                       {/* Mobile image */}
                       <div className="flex justify-center">
                         <CoverImage images={article.images} alt={title} className="mt-4 lg:hidden" onClick={open} />
@@ -132,12 +148,13 @@ function Press() {
             <div className="flex justify-start pr-10 pb-4 text-gray-700 pt-10">
               <p className="text-sm md:text-xl border-b-[0.5px] border-gray-600">
                 {t("moreArticles1")}{" "}
-                <span
-                  className="cursor-pointer font-semibold hover:text-gray-500"
+                <button
+                  type="button"
+                  className="font-semibold hover:text-gray-500"
                   onClick={() => openPopup(0, moreArticles.images)}
                 >
                   {t("moreArticles2")}
-                </span>
+                </button>
                 .
               </p>
             </div>
@@ -154,7 +171,7 @@ function Press() {
         <BrowseGallery />
       </div>
 
-      {currentImageIndex !== null && (
+      {popupOpen && (
         <div
           className="fixed inset-0 flex flex-col items-center justify-center bg-black bg-opacity-80 z-50 select-none"
           onClick={closePopup}
@@ -173,7 +190,7 @@ function Press() {
                 {currentImageIndex + 1} / {pageCount}
               </p>
               <PopupArrow side="left" disabled={!hasPrev} onClick={prevImage} />
-              <PopupArrow side="right" disabled={!hasNext} onClick={nextImage} />
+              <PopupArrow side="right" disabled={!hasNext} onClick={nextImage} buttonRef={nextButtonRef} />
             </>
           )}
           <button
@@ -195,7 +212,7 @@ function Press() {
 function CoverImage({ images, alt, className, onClick }) {
   const pages = images.length;
   return (
-    <div className={`relative w-fit cursor-pointer ${className}`} onClick={onClick}>
+    <button type="button" className={`relative block w-fit ${className}`} onClick={onClick}>
       <img src={images[0]} alt={alt} className="object-contain xl:h-[600px] md:h-[400px] h-[400px]" />
       {pages > 1 && (
         <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black bg-opacity-75 text-white text-base px-3 py-1 shadow">
@@ -203,17 +220,18 @@ function CoverImage({ images, alt, className, onClick }) {
           1 / {pages}
         </span>
       )}
-    </div>
+    </button>
   );
 }
 
 // Large, high-contrast page arrows at the screen edges, so multi-page articles
 // clearly invite paging.
-function PopupArrow({ side, disabled, onClick }) {
+function PopupArrow({ side, disabled, onClick, buttonRef }) {
   const left = side === "left";
   return (
     <button
       className={`absolute top-1/2 -translate-y-1/2 ${left ? "left-2 md:left-8" : "right-2 md:right-8"} flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-white text-gray-800 text-3xl md:text-4xl shadow-lg hover:bg-gray-200 disabled:opacity-25 disabled:cursor-default`}
+      ref={buttonRef}
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       disabled={disabled}
       aria-label={left ? "Previous page" : "Next page"}
