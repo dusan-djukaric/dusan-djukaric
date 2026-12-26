@@ -1,0 +1,26 @@
+vercel.json
+  s_ab42577a611434::t_1519f3fcd4b5a4 8-22
+public/robots.txt
+  s_ab42577a611434::t_6935d028cc7341 4
+src/App.js
+  s_ab42577a611434::t_6935d028cc7341 13,53
+src/components/tvTest/TvTest.jsx
+  s_ab42577a611434::t_0b039f2ef7e6cf 1-55,57-95
+  s_ab42577a611434::t_b4417b40451ba6 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "753986feac4da99f310c03acbb7333455c721b74",
+  "prompts": {},
+  "sessions": {
+    "s_ab42577a611434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "537b8e7f-df28-476b-bc1b-a6e6ebae66b6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "dusan-djukaric <ddj.imagestorage@gmail.com>"
+    }
+  }
+}
