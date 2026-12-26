@@ -10,6 +10,7 @@ import AddPictures from "./components/addPictures/AddPictures";
 import { Helmet } from "react-helmet-async";
 import Home from "./components/main-section/Home";
 import Exhibitions from "./components/exhibitions/exhibitions";
+import TvTest from "./components/tvTest/TvTest";
 
 const PERSON_LD_JSON = JSON.stringify({
   "@context": "https://schema.org",
@@ -49,6 +50,7 @@ function App() {
 
           <Route path="/about" element={<Navigate to="/biography" replace />} />
           <Route path="/sold" element={<Navigate to="/gallery" replace />} />
+          <Route path="/tv-test" element={<TvTest />} />
 
           <Route element={<PrivateRoutes isAuthenticated={isAuthenticated} />}>
             <Route path="/adminDashboard" element={<AddPictures />} />
